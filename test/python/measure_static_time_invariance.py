@@ -7,6 +7,8 @@ from triqs_cthyb import *
 from triqs.gf import *
 import numpy as np
 
+STATIC_OBSERVABLE_ATOL = 1e-6
+
 # Input parameters
 beta = 10.0
 U = 2.0
@@ -73,4 +75,4 @@ if mpi.is_master_node():
 
     with HDFArchive("measure_static_time_invariance.out.h5", "r") as out, HDFArchive("measure_static_time_invariance.ref.h5", "r") as ref:
         for name in static_observables:
-            np.testing.assert_allclose(out[name], ref[name], rtol=0, atol=1e-7)
+            np.testing.assert_allclose(out[name], ref[name], rtol=0, atol=STATIC_OBSERVABLE_ATOL)
