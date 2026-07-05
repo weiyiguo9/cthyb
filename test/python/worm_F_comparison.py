@@ -19,11 +19,12 @@ from triqs_cthyb.solver_core import SolveParametersT
 
 assert hasattr(SolveParametersT, "measure_F_tau")
 
+HEAD_N_FREQ = 10
 LOW_WINDOW = slice(0, 5)
 MID_WINDOW = slice(5, 10)
 
 
-def positive_frequency_diffs(sigma_a, sigma_b, n_freq=10):
+def positive_frequency_diffs(sigma_a, sigma_b, n_freq=HEAD_N_FREQ):
     diffs = {}
     for bl, sigma in sigma_a:
         block_diffs = []
@@ -39,7 +40,7 @@ def positive_frequency_diffs(sigma_a, sigma_b, n_freq=10):
     return diffs
 
 
-def summarize_windows(label, diffs):
+def summarize_head_windows(label, diffs):
     all_low = []
     all_mid = []
 
@@ -77,6 +78,43 @@ def assert_metric_bounds(label, metrics, low_max, low_rms, mid_max, mid_rms):
     assert metrics["mid_rms"] < mid_rms, (
         f"{label}: mid-window RMS {metrics['mid_rms']} >= {mid_rms}"
     )
+
+
+def assert_tail_sanity(label, sigma, reference, start, stop, abs_max, diff_max):
+    """Keep tail checks to sanity only; detailed tail agreement is not expected."""
+    all_abs = []
+    all_diff = []
+
+    for bl, gf in sigma:
+        block_abs = []
+        block_diff = []
+        pos_n = 0
+        for iw in gf.mesh:
+            if iw.value.imag <= 0:
+                continue
+            if pos_n >= stop:
+                break
+            if pos_n >= start:
+                value = gf[iw]
+                diff = value - reference[bl][iw]
+                assert np.all(np.isfinite(value)), f"{label} {bl}: non-finite Sigma at n={pos_n}"
+                assert np.all(np.isfinite(diff)), f"{label} {bl}: non-finite tail diff at n={pos_n}"
+                block_abs.append(float(np.max(np.abs(value))))
+                block_diff.append(float(np.max(np.abs(diff))))
+            pos_n += 1
+
+        assert len(block_abs) == stop - start
+        all_abs.extend(block_abs)
+        all_diff.extend(block_diff)
+        mpi.report(
+            f"{label} {bl}: tail sanity n={start}..{stop - 1}, "
+            f"max |Sigma|={max(block_abs):.3f}, max |delta vs dyson_tail|={max(block_diff):.3f}"
+        )
+
+    max_abs = max(all_abs)
+    max_diff = max(all_diff)
+    assert max_abs < abs_max, f"{label}: tail max |Sigma| {max_abs} >= {abs_max}"
+    assert max_diff < diff_max, f"{label}: tail max |delta| {max_diff} >= {diff_max}"
 
 
 def make_anderson_single_block(n_iw):
@@ -141,9 +179,12 @@ def make_kanamori_block_density_density(n_iw):
 def run_generic_self_energy_paths(case):
     Delta_iw, h_loc0, h_int = case["factory"](case["n_iw"])
     mpi.report(
-        f"{case['label']}: low positive Matsubara window n=0..4, mid window n=5..9; "
-        f"tail-fit window n={case['tail_window'][0]}..{case['tail_window'][1]}, "
-        f"stability check n={case['tail_alt_window'][0]}..{case['tail_alt_window'][1]}"
+        f"{case['label']}: strong head comparison uses positive Matsubara n=0..4 "
+        f"and conservative mid window n=5..9 only; tail-fit window "
+        f"n={case['tail_window'][0]}..{case['tail_window'][1]}, alternate stability "
+        f"window n={case['tail_alt_window'][0]}..{case['tail_alt_window'][1]}; "
+        f"tail region n={case['tail_sanity']['start']}..{case['tail_sanity']['stop'] - 1} "
+        "is finite/runaway sanity only"
     )
 
     res = solve_generic(Delta_iw, h_loc0, h_int, postprocess=None, **case["generic_params"])
@@ -204,9 +245,18 @@ def compare_case(case):
 
     for name, sigma in comparisons.items():
         label = f"{case['label']} {name} vs dyson_tail"
-        metrics = summarize_windows(label, positive_frequency_diffs(sigma, reference))
+        metrics = summarize_head_windows(label, positive_frequency_diffs(sigma, reference))
         bounds = case["bounds"][name]
         assert_metric_bounds(label, metrics, **bounds)
+
+    tail_sanity_paths = dict({"dyson_tail": reference}, **comparisons)
+    for name, sigma in tail_sanity_paths.items():
+        assert_tail_sanity(
+            f"{case['label']} {name}",
+            sigma,
+            reference,
+            **case["tail_sanity"],
+        )
 
 
 CASES = [
@@ -217,6 +267,7 @@ CASES = [
         "n_l": 30,
         "tail_window": (20, 40),
         "tail_alt_window": (30, 55),
+        "tail_sanity": dict(start=20, stop=40, abs_max=1e4, diff_max=1e4),
         "crm_w_max": 8.0,
         "crm_eps": 1e-10,
         "generic_params": dict(
@@ -258,6 +309,7 @@ CASES = [
         "n_l": 30,
         "tail_window": (20, 35),
         "tail_alt_window": (25, 45),
+        "tail_sanity": dict(start=20, stop=35, abs_max=1e4, diff_max=1e4),
         "crm_w_max": 8.0,
         "crm_eps": 1e-10,
         "generic_params": dict(
