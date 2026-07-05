@@ -83,8 +83,6 @@ namespace triqs_cthyb {
     solve_parameters_t params(solve_parameters_);
 
     if (params.measure_F_tau) {
-      if (params.measure_density_matrix)
-        TRIQS_RUNTIME_ERROR << "measure_F_tau cannot be combined with measure_density_matrix in the v1 worm estimator implementation";
       if (params.worm_eta <= 0.0) TRIQS_RUNTIME_ERROR << "measure_F_tau requires worm_eta > 0";
       if (params.worm_prob <= 0.0) TRIQS_RUNTIME_ERROR << "measure_F_tau requires worm_prob > 0";
     }
