@@ -65,6 +65,23 @@ def _F_tau_first_moment_from_G_tau(h_int, gf_struct, G_tau):
     return moments
 
 
+def _F_iw_tail_moments_from_sigma_and_g(sigma_moments, green_moments):
+    r"""Build F(iw) moments from F(iw) = Sigma(iw) G(iw)."""
+    moments = {}
+
+    for bl, sigma_tail in sigma_moments.items():
+        sigma0 = sigma_tail[0]
+        f_tail = np.zeros((3,) + sigma0.shape, dtype=complex)
+        f_tail[1] = sigma0
+
+        if len(sigma_tail) > 1 and green_moments is not None and len(green_moments[bl]) > 2:
+            f_tail[2] = sigma0 @ green_moments[bl][2] + sigma_tail[1]
+
+        moments[bl] = f_tail
+
+    return moments
+
+
 class Solver(SolverCore):
 
     def __init__(self, beta, gf_struct, n_iw=1025, n_tau=10001, n_l=30, delta_interface = False):
@@ -112,6 +129,7 @@ class Solver(SolverCore):
         self.F_iw = None
         self.F_tau_raw = None
         self.F_moments = None
+        self.F_tail_moments = None
         self.Sigma_iw_improved = None
 
     def solve(self, **params_kw):
@@ -279,18 +297,28 @@ class Solver(SolverCore):
             if self.last_solve_parameters.measure_F_tau:
                 self.F_tau_raw = self.F_tau.copy()
                 F_tau_for_fourier = self.F_tau.copy()
-                self.F_moments = _F_tau_first_moment_from_G_tau(
-                    self.last_solve_parameters.h_int, self.gf_struct, self.G_tau)
+
+                if self.Sigma_moments is not None:
+                    self.F_tail_moments = _F_iw_tail_moments_from_sigma_and_g(self.Sigma_moments, self.G_moments)
+                    self.F_moments = {bl: f_tail[1] for bl, f_tail in self.F_tail_moments.items()}
+                else:
+                    self.F_moments = _F_tau_first_moment_from_G_tau(
+                        self.last_solve_parameters.h_int, self.gf_struct, self.G_tau)
+                    self.F_tail_moments = {}
+                    for bl, f1 in self.F_moments.items():
+                        f_tail = np.zeros((2,) + f1.shape, dtype=complex)
+                        f_tail[1] = f1
+                        self.F_tail_moments[bl] = f_tail
+
                 self.F_iw = self.G_iw.copy()
                 self.F_iw.zero()
 
                 for bl, f_tau in F_tau_for_fourier:
-                    f1 = self.F_moments[bl]
+                    known_moments = self.F_tail_moments[bl]
+                    f1 = known_moments[1]
                     f_tau.data[0, :, :] = 0.5 * (f_tau.data[0, :, :] - f1 - f_tau.data[-1, :, :])
                     f_tau.data[-1, :, :] = -f1 - f_tau.data[0, :, :]
 
-                    known_moments = make_zero_tail(f_tau, 2)
-                    known_moments[1] = f1
                     self.F_iw[bl].set_from_fourier(f_tau, known_moments)
 
                 self.F_tau = F_tau_for_fourier

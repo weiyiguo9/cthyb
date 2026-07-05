@@ -243,6 +243,12 @@ def run_generic_self_energy_paths(case):
     _prepare_delta_tau_imfreq(Delta_iw, worm)
     worm.solve(h_loc0=h_loc0_op, h_int=h_int, **worm_solve_params)
     assert worm.Sigma_iw_improved is not None
+    assert worm.G_moments is not None
+    assert worm.Sigma_moments is not None
+    assert worm.F_tail_moments is not None
+    for bl, f_tail in worm.F_tail_moments.items():
+        assert f_tail.shape[0] >= 3
+        np.testing.assert_allclose(f_tail[1], worm.Sigma_moments[bl][0], rtol=0, atol=1e-10)
     paths["worm_F"] = worm.Sigma_iw_improved
 
     return paths
@@ -309,6 +315,9 @@ CASES = [
             verbosity=0,
             move_double=False,
             measure_F_tau=True,
+            measure_density_matrix=True,
+            use_norm_as_weight=True,
+            time_invariance=True,
             worm_eta=0.005,
             worm_prob=10.0,
         ),
@@ -351,6 +360,9 @@ CASES = [
             verbosity=0,
             move_double=False,
             measure_F_tau=True,
+            measure_density_matrix=True,
+            use_norm_as_weight=True,
+            time_invariance=True,
             worm_eta=0.001,
             worm_prob=10.0,
         ),
