@@ -205,7 +205,8 @@ def _postprocess_crm(solver, G0_iw, params):
         G_iw_dlr = make_gf_dlr_imfreq(G_dlr)
 
         mesh_dlr_iw = MeshDLRImFreq(G_dlr.mesh)
-        G0_dlr_iw = G0_iw.copy()
+        G0_dlr_blocks = []
+        G0_dlr_names = []
         for bl, gf in G0_iw:
             # Project G0 onto mesh_dlr_iw by going through DLR coefficients.
             # DLR coeffs can be evaluated at arbitrary Matsubara frequencies.
@@ -213,7 +214,10 @@ def _postprocess_crm(solver, G0_iw, params):
             g_proj = Gf(mesh=mesh_dlr_iw, target_shape=gf.target_shape)
             for iwn in mesh_dlr_iw:
                 g_proj[iwn] = g_dlr(iwn)
-            G0_dlr_iw[bl] = g_proj
+            G0_dlr_names.append(bl)
+            G0_dlr_blocks.append(g_proj)
+
+        G0_dlr_iw = BlockGf(name_list=G0_dlr_names, block_list=G0_dlr_blocks, make_copies=False)
 
         Sigma_dlr = G0_dlr_iw.copy()
         np.random.seed(85281)
