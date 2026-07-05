@@ -1,3 +1,21 @@
+"""Worm-F self-energy comparison built from existing TRIQS-family baselines.
+
+The model fixtures are small variants of already-working CTHYB tests:
+``test/c++/anderson.cpp`` for the single-block Anderson setup and
+``test/c++/kanamori.cpp`` plus ``test/python/kanamori_py.py`` for the
+multi-block Kanamori density-density setup.  The Dyson, tail-fit, Legendre, and
+CRM comparison paths follow ``test/python/solve_generic.py`` and
+``python/triqs_cthyb/solve_generic.py``; tail-fit and measured-Legendre usage was
+cross-checked against ``test/python/high_freq_tail.py``,
+``test/python/single_site_bethe.py``, and ``test/c++/legendre.cpp``.  The fixed
+MPI-rank seed style, conservative tolerances, and ctest registration follow the
+existing CTHYB Python/C++ regression tests.
+
+Related CTSEG solve_generic and TPRF DLR/Kanamori tests were inspected as
+TRIQS-family context, but no closer baseline than the CTHYB fixtures above was
+found for this CT-HYB Worm-F self-energy comparison.
+"""
+
 import numpy as np
 
 import triqs.utility.mpi as mpi
