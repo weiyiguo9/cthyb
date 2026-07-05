@@ -32,8 +32,8 @@ def _comm(A,B): return A*B - B*A
 def _anticomm(A,B): return A*B + B*A
 
 def sigma_high_frequency_moments(density_matrix,
-                           ad_imp, 
-                           gf_struct, 
+                           ad_imp,
+                           gf_struct,
                            h_int):
     """
     Calculate the first and second high frequency moment of Sigma_iw
@@ -78,8 +78,8 @@ def sigma_high_frequency_moments(density_matrix,
 
 
 def green_high_frequency_moments(density_matrix,
-                           ad_imp, 
-                           gf_struct, 
+                           ad_imp,
+                           gf_struct,
                            h_imp):
     """
     Calculate the first and second high frequency moment of G_iw
@@ -98,7 +98,7 @@ def green_high_frequency_moments(density_matrix,
     gf_struct      : List of pairs (str,int)
                      Block structure of Green's function.
     h_imp          : triqs.operators.Operator
-                     impurity Hamiltonian   
+                     impurity Hamiltonian
 
     Returns
     -------
