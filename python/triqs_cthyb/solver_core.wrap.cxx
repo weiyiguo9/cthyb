@@ -161,6 +161,8 @@ static int synth_constructor_1(PyObject *self, PyObject *args, PyObject *kwargs)
   de("measure_O_tau", self_c.measure_O_tau, true);
   de("measure_F_tau", self_c.measure_F_tau, true);
   de("measure_F_tau_partition", self_c.measure_F_tau_partition, true);
+  de("measure_F_l_worm", self_c.measure_F_l_worm, true);
+  de("measure_F_l_partition", self_c.measure_F_l_partition, true);
   de("worm_eta", self_c.worm_eta, true);
   de("worm_prob", self_c.worm_prob, true);
   de("measure_O_tau_min_ins", self_c.measure_O_tau_min_ins, true);
@@ -407,6 +409,8 @@ constexpr auto _c2py_doc_member_22 = R"DOC(Measure :math:`G_l` (Legendre)? No he
 constexpr auto _c2py_doc_member_23 = R"DOC(Measure :math:`O(\tau)` by insertion.)DOC";
 constexpr auto _c2py_doc_member_76 = R"DOC(Measure the improved-estimator correlator :math:`F(\tau)` by worm sampling.)DOC";
 constexpr auto _c2py_doc_member_82 = R"DOC(Measure the improved-estimator correlator :math:`F(\tau)` with a Z-sector hybridization-line replacement estimator.)DOC";
+constexpr auto _c2py_doc_member_85 = R"DOC(Measure :math:`F_l` in the Legendre representation using worm sampling.)DOC";
+constexpr auto _c2py_doc_member_86 = R"DOC(Measure :math:`F_l` in the Legendre representation with a Z-sector hybridization-line replacement estimator.)DOC";
 constexpr auto _c2py_doc_member_77 = R"DOC(Extended-ensemble weight for the :math:`F(\tau)` worm sector.)DOC";
 constexpr auto _c2py_doc_member_78 = R"DOC(Relative proposal weight for :math:`F(\tau)` worm insert/remove/shift moves.)DOC";
 constexpr auto _c2py_doc_member_24 = R"DOC(Minimum number of operator insertions in the :math:`O(\tau)` insertion measure.)DOC";
@@ -468,6 +472,8 @@ static PyObject *prop_get_dict_1(PyObject *self, void *) {
   dic["measure_O_tau"]                 = self_c.measure_O_tau;
   dic["measure_F_tau"]                 = self_c.measure_F_tau;
   dic["measure_F_tau_partition"]       = self_c.measure_F_tau_partition;
+  dic["measure_F_l_worm"]              = self_c.measure_F_l_worm;
+  dic["measure_F_l_partition"]         = self_c.measure_F_l_partition;
   dic["worm_eta"]                      = self_c.worm_eta;
   dic["worm_prob"]                     = self_c.worm_prob;
   dic["measure_O_tau_min_ins"]         = self_c.measure_O_tau_min_ins;
@@ -532,6 +538,8 @@ constinit PyGetSetDef c2py::tp_getset<_c2py_cls_1>[] = {
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_O_tau, _c2py_cls_1>("measure_O_tau", _c2py_doc_member_23),
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_tau, _c2py_cls_1>("measure_F_tau", _c2py_doc_member_76),
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_tau_partition, _c2py_cls_1>("measure_F_tau_partition", _c2py_doc_member_82),
+   c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_l_worm, _c2py_cls_1>("measure_F_l_worm", _c2py_doc_member_85),
+   c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_l_partition, _c2py_cls_1>("measure_F_l_partition", _c2py_doc_member_86),
    c2py::getsetdef_from_member<&_c2py_cls_1::worm_eta, _c2py_cls_1>("worm_eta", _c2py_doc_member_77),
    c2py::getsetdef_from_member<&_c2py_cls_1::worm_prob, _c2py_cls_1>("worm_prob", _c2py_doc_member_78),
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_O_tau_min_ins, _c2py_cls_1>("measure_O_tau_min_ins", _c2py_doc_member_24),
@@ -626,6 +634,8 @@ constexpr auto _c2py_doc_member_79 = R"DOC(Improved-estimator correlator :math:`
 constexpr auto _c2py_doc_member_80 = R"DOC(Intermediate Green's function used to accumulate :math:`F(\tau)` (real or complex).)DOC";
 constexpr auto _c2py_doc_member_83 = R"DOC(Z-sector partition-space estimator of :math:`F(\tau)` in imaginary time.)DOC";
 constexpr auto _c2py_doc_member_84 = R"DOC(Intermediate Green's function used to accumulate the Z-sector partition-space :math:`F(\tau)` estimator.)DOC";
+constexpr auto _c2py_doc_member_87 = R"DOC(Improved-estimator correlator :math:`F_l` in the Legendre representation, measured with worm sampling.)DOC";
+constexpr auto _c2py_doc_member_88 = R"DOC(Z-sector partition-space estimator of :math:`F_l` in the Legendre representation.)DOC";
 constexpr auto _c2py_doc_member_66 = R"DOC(Two-particle Green's function :math:`G^{(2)}(\tau_1,\tau_2,\tau_3)` with three fermionic times.)DOC";
 constexpr auto _c2py_doc_member_67 = R"DOC(Two-particle Green's function :math:`G^{(2)}(i\nu,i\nu',i\nu'')` with three fermionic frequencies.)DOC";
 constexpr auto _c2py_doc_member_68 = R"DOC(Two-particle Green's function :math:`G^{(2)}(i\nu,i\nu',i\nu'')` with three fermionic frequencies.)DOC";
@@ -671,6 +681,8 @@ constinit PyGetSetDef c2py::tp_getset<_c2py_cls_2>[] = {
    c2py::getsetdef_from_member<&_c2py_cls_2::F_tau_accum, _c2py_cls_2>("F_tau_accum", _c2py_doc_member_80),
    c2py::getsetdef_from_member<&_c2py_cls_2::F_tau_partition, _c2py_cls_2>("F_tau_partition", _c2py_doc_member_83),
    c2py::getsetdef_from_member<&_c2py_cls_2::F_tau_partition_accum, _c2py_cls_2>("F_tau_partition_accum", _c2py_doc_member_84),
+   c2py::getsetdef_from_member<&_c2py_cls_2::F_l_worm, _c2py_cls_2>("F_l_worm", _c2py_doc_member_87),
+   c2py::getsetdef_from_member<&_c2py_cls_2::F_l_partition, _c2py_cls_2>("F_l_partition", _c2py_doc_member_88),
    c2py::getsetdef_from_member<&_c2py_cls_2::G2_tau, _c2py_cls_2>("G2_tau", _c2py_doc_member_66),
    c2py::getsetdef_from_member<&_c2py_cls_2::G2_iw, _c2py_cls_2>("G2_iw", _c2py_doc_member_67),
    c2py::getsetdef_from_member<&_c2py_cls_2::G2_iw_nfft, _c2py_cls_2>("G2_iw_nfft", _c2py_doc_member_68),
