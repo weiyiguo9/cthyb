@@ -37,6 +37,8 @@ from triqs_cthyb.solver_core import SolveParametersT
 
 assert hasattr(SolveParametersT, "measure_F_tau")
 assert hasattr(SolveParametersT, "measure_F_tau_partition")
+assert hasattr(SolveParametersT, "measure_F_l_worm")
+assert hasattr(SolveParametersT, "measure_F_l_partition")
 
 HEAD_N_FREQ = 10
 LOW_WINDOW = slice(0, 5)
@@ -245,18 +247,30 @@ def run_generic_self_energy_paths(case):
     worm.solve(h_loc0=h_loc0_op, h_int=h_int, **worm_solve_params)
     assert worm.Sigma_iw_improved is not None
     assert worm.Sigma_iw_improved_partition is not None
+    assert worm.Sigma_iw_improved_worm_l is not None
+    assert worm.Sigma_iw_improved_partition_l is not None
     assert worm.G_moments is not None
     assert worm.Sigma_moments is not None
     assert worm.F_tail_moments is not None
     assert worm.F_tail_moments_partition is not None
+    assert worm.F_tail_moments_worm_l is not None
+    assert worm.F_tail_moments_partition_l is not None
     for bl, f_tail in worm.F_tail_moments.items():
         assert f_tail.shape[0] >= 3
         np.testing.assert_allclose(f_tail[1], worm.Sigma_moments[bl][0], rtol=0, atol=1e-10)
     for bl, f_tail in worm.F_tail_moments_partition.items():
         assert f_tail.shape[0] >= 3
         np.testing.assert_allclose(f_tail[1], worm.Sigma_moments[bl][0], rtol=0, atol=1e-10)
+    for bl, f_tail in worm.F_tail_moments_worm_l.items():
+        assert f_tail.shape[0] >= 3
+        np.testing.assert_allclose(f_tail[1], worm.Sigma_moments[bl][0], rtol=0, atol=1e-10)
+    for bl, f_tail in worm.F_tail_moments_partition_l.items():
+        assert f_tail.shape[0] >= 3
+        np.testing.assert_allclose(f_tail[1], worm.Sigma_moments[bl][0], rtol=0, atol=1e-10)
     paths["worm_F"] = worm.Sigma_iw_improved
     paths["partition_F"] = worm.Sigma_iw_improved_partition
+    paths["worm_F_l"] = worm.Sigma_iw_improved_worm_l
+    paths["partition_F_l"] = worm.Sigma_iw_improved_partition_l
 
     return paths
 
@@ -273,6 +287,8 @@ def compare_case(case):
         "crm": paths["crm"],
         "worm_F": paths["worm_F"],
         "partition_F": paths["partition_F"],
+        "worm_F_l": paths["worm_F_l"],
+        "partition_F_l": paths["partition_F_l"],
     }
 
     for name, sigma in comparisons.items():
@@ -324,6 +340,8 @@ CASES = [
             move_double=False,
             measure_F_tau=True,
             measure_F_tau_partition=True,
+            measure_F_l_worm=True,
+            measure_F_l_partition=True,
             measure_density_matrix=True,
             use_norm_as_weight=True,
             time_invariance=True,
@@ -337,6 +355,8 @@ CASES = [
             "crm": dict(low_max=0.01, low_rms=0.01, mid_max=1.1, mid_rms=0.7),
             "worm_F": dict(low_max=1.1, low_rms=0.8, mid_max=1.8, mid_rms=1.1),
             "partition_F": dict(low_max=1.1, low_rms=0.8, mid_max=1.8, mid_rms=1.1),
+            "worm_F_l": dict(low_max=1.1, low_rms=0.8, mid_max=1.8, mid_rms=1.1),
+            "partition_F_l": dict(low_max=1.1, low_rms=0.8, mid_max=1.8, mid_rms=1.1),
         },
     },
     {
@@ -371,6 +391,8 @@ CASES = [
             move_double=False,
             measure_F_tau=True,
             measure_F_tau_partition=True,
+            measure_F_l_worm=True,
+            measure_F_l_partition=True,
             measure_density_matrix=True,
             use_norm_as_weight=True,
             time_invariance=True,
@@ -387,6 +409,8 @@ CASES = [
             "crm": dict(low_max=0.01, low_rms=0.01, mid_max=1.8, mid_rms=0.9),
             "worm_F": dict(low_max=1.7, low_rms=1.4, mid_max=3.0, mid_rms=1.7),
             "partition_F": dict(low_max=1.7, low_rms=1.4, mid_max=3.0, mid_rms=1.7),
+            "worm_F_l": dict(low_max=1.7, low_rms=1.4, mid_max=3.0, mid_rms=1.7),
+            "partition_F_l": dict(low_max=1.7, low_rms=1.4, mid_max=3.0, mid_rms=1.7),
         },
     },
 ]
