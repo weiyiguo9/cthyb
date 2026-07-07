@@ -36,6 +36,7 @@ from triqs_cthyb.solver_core import SolveParametersT
 
 
 assert hasattr(SolveParametersT, "measure_F_tau")
+assert hasattr(SolveParametersT, "measure_F_tau_partition")
 
 HEAD_N_FREQ = 10
 LOW_WINDOW = slice(0, 5)
@@ -243,13 +244,19 @@ def run_generic_self_energy_paths(case):
     _prepare_delta_tau_imfreq(Delta_iw, worm)
     worm.solve(h_loc0=h_loc0_op, h_int=h_int, **worm_solve_params)
     assert worm.Sigma_iw_improved is not None
+    assert worm.Sigma_iw_improved_partition is not None
     assert worm.G_moments is not None
     assert worm.Sigma_moments is not None
     assert worm.F_tail_moments is not None
+    assert worm.F_tail_moments_partition is not None
     for bl, f_tail in worm.F_tail_moments.items():
         assert f_tail.shape[0] >= 3
         np.testing.assert_allclose(f_tail[1], worm.Sigma_moments[bl][0], rtol=0, atol=1e-10)
+    for bl, f_tail in worm.F_tail_moments_partition.items():
+        assert f_tail.shape[0] >= 3
+        np.testing.assert_allclose(f_tail[1], worm.Sigma_moments[bl][0], rtol=0, atol=1e-10)
     paths["worm_F"] = worm.Sigma_iw_improved
+    paths["partition_F"] = worm.Sigma_iw_improved_partition
 
     return paths
 
@@ -265,6 +272,7 @@ def compare_case(case):
         "legendre": paths["legendre"],
         "crm": paths["crm"],
         "worm_F": paths["worm_F"],
+        "partition_F": paths["partition_F"],
     }
 
     for name, sigma in comparisons.items():
@@ -315,6 +323,7 @@ CASES = [
             verbosity=0,
             move_double=False,
             measure_F_tau=True,
+            measure_F_tau_partition=True,
             measure_density_matrix=True,
             use_norm_as_weight=True,
             time_invariance=True,
@@ -327,6 +336,7 @@ CASES = [
             "legendre": dict(low_max=0.01, low_rms=0.01, mid_max=0.25, mid_rms=0.12),
             "crm": dict(low_max=0.01, low_rms=0.01, mid_max=1.1, mid_rms=0.7),
             "worm_F": dict(low_max=1.1, low_rms=0.8, mid_max=1.8, mid_rms=1.1),
+            "partition_F": dict(low_max=1.1, low_rms=0.8, mid_max=1.8, mid_rms=1.1),
         },
     },
     {
@@ -360,6 +370,7 @@ CASES = [
             verbosity=0,
             move_double=False,
             measure_F_tau=True,
+            measure_F_tau_partition=True,
             measure_density_matrix=True,
             use_norm_as_weight=True,
             time_invariance=True,
@@ -375,6 +386,7 @@ CASES = [
             "legendre": dict(low_max=0.01, low_rms=0.01, mid_max=0.7, mid_rms=0.25),
             "crm": dict(low_max=0.01, low_rms=0.01, mid_max=1.8, mid_rms=0.9),
             "worm_F": dict(low_max=1.7, low_rms=1.4, mid_max=3.0, mid_rms=1.7),
+            "partition_F": dict(low_max=1.7, low_rms=1.4, mid_max=3.0, mid_rms=1.7),
         },
     },
 ]

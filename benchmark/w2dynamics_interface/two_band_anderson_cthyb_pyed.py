@@ -115,6 +115,8 @@ def make_exact_objects(args: argparse.Namespace, mu: float):
 def run_cthyb(args: argparse.Namespace, mu: float, h_int):
     if not hasattr(SolveParametersT, "measure_F_tau"):
         raise RuntimeError("This triqs_cthyb build has no measure_F_tau support")
+    if not hasattr(SolveParametersT, "measure_F_tau_partition"):
+        raise RuntimeError("This triqs_cthyb build has no measure_F_tau_partition support")
 
     eps_imp = [args.eps_imp0, args.eps_imp1]
     eps_bath = [args.eps_bath0, args.eps_bath1]
@@ -143,6 +145,7 @@ def run_cthyb(args: argparse.Namespace, mu: float, h_int):
         verbosity=args.verbosity,
         measure_density_matrix=True,
         measure_F_tau=True,
+        measure_F_tau_partition=True,
         time_invariance=True,
         use_norm_as_weight=True,
         worm_eta=args.worm_eta,
@@ -187,7 +190,13 @@ def main() -> None:
     solver, cthyb_obs = run_cthyb(args, mu, h_int)
 
     print("model", {**vars(args), "mu_used": mu})
-    print("imports", {"cthyb_F_support": hasattr(SolveParametersT, "measure_F_tau")})
+    print(
+        "imports",
+        {
+            "cthyb_F_support": hasattr(SolveParametersT, "measure_F_tau"),
+            "cthyb_F_partition_support": hasattr(SolveParametersT, "measure_F_tau_partition"),
+        },
+    )
     print("pyed", ed_obs)
     print("cthyb", cthyb_obs)
     print("cthyb_hartree", {bl: solver.Sigma_Hartree[bl].tolist() for bl in solver.Sigma_Hartree})
@@ -206,36 +215,48 @@ def main() -> None:
                 sigma_ref = f_ref / g_ref
                 g_ct = solver.G_iw[spin][iw][orb, orb]
                 f_ct = solver.F_iw[spin][iw][orb, orb]
+                f_partition_ct = solver.F_iw_partition[spin][iw][orb, orb]
                 sigma_dyson = solver.Sigma_iw[spin][iw][orb, orb]
                 sigma_improved = solver.Sigma_iw_improved[spin][iw][orb, orb]
-                component_rows.append((iw, g_ref, g_ct, f_ref, f_ct, sigma_ref, sigma_dyson, sigma_improved))
+                sigma_improved_partition = solver.Sigma_iw_improved_partition[spin][iw][orb, orb]
+                component_rows.append(
+                    (iw, g_ref, g_ct, f_ref, f_ct, f_partition_ct, sigma_ref, sigma_dyson, sigma_improved, sigma_improved_partition)
+                )
 
             dg = [abs(row[2] - row[1]) for row in component_rows]
             df = [abs(row[4] - row[3]) for row in component_rows]
-            ds_dyson = [abs(row[6] - row[5]) for row in component_rows]
-            ds_improved = [abs(row[7] - row[5]) for row in component_rows]
+            df_partition = [abs(row[5] - row[3]) for row in component_rows]
+            ds_dyson = [abs(row[7] - row[6]) for row in component_rows]
+            ds_improved = [abs(row[8] - row[6]) for row in component_rows]
+            ds_improved_partition = [abs(row[9] - row[6]) for row in component_rows]
             summary = {
                 "component": f"{spin}{orb}",
                 "G_max": metric(dg)[0],
                 "G_rms": metric(dg)[1],
                 "F_max": metric(df)[0],
                 "F_rms": metric(df)[1],
+                "F_partition_max": metric(df_partition)[0],
+                "F_partition_rms": metric(df_partition)[1],
                 "Sigma_dyson_max": metric(ds_dyson)[0],
                 "Sigma_dyson_rms": metric(ds_dyson)[1],
                 "Sigma_improved_max": metric(ds_improved)[0],
                 "Sigma_improved_rms": metric(ds_improved)[1],
+                "Sigma_improved_partition_max": metric(ds_improved_partition)[0],
+                "Sigma_improved_partition_rms": metric(ds_improved_partition)[1],
             }
             all_metrics.append(summary)
             print("component_metrics", summary)
 
-            iw0, g_ref, g_ct, f_ref, f_ct, sigma_ref, sigma_dyson, sigma_improved = component_rows[0]
+            iw0, g_ref, g_ct, f_ref, f_ct, f_partition_ct, sigma_ref, sigma_dyson, sigma_improved, sigma_improved_partition = component_rows[0]
             print(f"head0 component={spin}{orb} iw={iw0.value}")
             print(f"  G_ed={fmt(g_ref)} G_cthyb={fmt(g_ct)} dG={fmt(g_ct - g_ref)}")
             print(f"  F_ed={fmt(f_ref)} F_cthyb={fmt(f_ct)} dF={fmt(f_ct - f_ref)}")
+            print(f"  F_partition={fmt(f_partition_ct)} dF_partition={fmt(f_partition_ct - f_ref)}")
             print(
                 f"  Sigma_ed={fmt(sigma_ref)} "
                 f"Sigma_dyson={fmt(sigma_dyson)} "
-                f"Sigma_improved={fmt(sigma_improved)}"
+                f"Sigma_improved={fmt(sigma_improved)} "
+                f"Sigma_improved_partition={fmt(sigma_improved_partition)}"
             )
 
     print(
@@ -243,8 +264,10 @@ def main() -> None:
         {
             "G_max": max(m["G_max"] for m in all_metrics),
             "F_max": max(m["F_max"] for m in all_metrics),
+            "F_partition_max": max(m["F_partition_max"] for m in all_metrics),
             "Sigma_dyson_max": max(m["Sigma_dyson_max"] for m in all_metrics),
             "Sigma_improved_max": max(m["Sigma_improved_max"] for m in all_metrics),
+            "Sigma_improved_partition_max": max(m["Sigma_improved_partition_max"] for m in all_metrics),
         },
     )
 
