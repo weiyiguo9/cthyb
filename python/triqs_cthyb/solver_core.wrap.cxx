@@ -159,7 +159,7 @@ static int synth_constructor_1(PyObject *self, PyObject *args, PyObject *kwargs)
   de("measure_G_tau", self_c.measure_G_tau, true);
   de("measure_G_l", self_c.measure_G_l, true);
   de("measure_O_tau", self_c.measure_O_tau, true);
-  de("measure_F_tau", self_c.measure_F_tau, true);
+  de("measure_F_tau_worm", self_c.measure_F_tau_worm, true);
   de("measure_F_tau_partition", self_c.measure_F_tau_partition, true);
   de("measure_F_l_worm", self_c.measure_F_l_worm, true);
   de("measure_F_l_partition", self_c.measure_F_l_partition, true);
@@ -247,7 +247,7 @@ measure_G_l : {par_16}, default=false
 
 measure_O_tau : {par_17}, default={}
 
-measure_F_tau : {par_18}, default=false
+measure_F_tau_worm : {par_18}, default=false
 
 measure_F_tau_partition : {par_19}, default=false
 
@@ -482,7 +482,7 @@ static PyObject *prop_get_dict_1(PyObject *self, void *) {
   dic["measure_G_tau"]                 = self_c.measure_G_tau;
   dic["measure_G_l"]                   = self_c.measure_G_l;
   dic["measure_O_tau"]                 = self_c.measure_O_tau;
-  dic["measure_F_tau"]                 = self_c.measure_F_tau;
+  dic["measure_F_tau_worm"]            = self_c.measure_F_tau_worm;
   dic["measure_F_tau_partition"]       = self_c.measure_F_tau_partition;
   dic["measure_F_l_worm"]              = self_c.measure_F_l_worm;
   dic["measure_F_l_partition"]         = self_c.measure_F_l_partition;
@@ -548,7 +548,7 @@ constinit PyGetSetDef c2py::tp_getset<_c2py_cls_1>[] = {
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_G_tau, _c2py_cls_1>("measure_G_tau", _c2py_doc_member_21),
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_G_l, _c2py_cls_1>("measure_G_l", _c2py_doc_member_22),
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_O_tau, _c2py_cls_1>("measure_O_tau", _c2py_doc_member_23),
-   c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_tau, _c2py_cls_1>("measure_F_tau", _c2py_doc_member_24),
+   c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_tau_worm, _c2py_cls_1>("measure_F_tau_worm", _c2py_doc_member_24),
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_tau_partition, _c2py_cls_1>("measure_F_tau_partition", _c2py_doc_member_25),
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_l_worm, _c2py_cls_1>("measure_F_l_worm", _c2py_doc_member_26),
    c2py::getsetdef_from_member<&_c2py_cls_1::measure_F_l_partition, _c2py_cls_1>("measure_F_l_partition", _c2py_doc_member_27),

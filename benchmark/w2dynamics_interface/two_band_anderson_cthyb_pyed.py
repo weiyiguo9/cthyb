@@ -113,8 +113,8 @@ def make_exact_objects(args: argparse.Namespace, mu: float):
 
 
 def run_cthyb(args: argparse.Namespace, mu: float, h_int):
-    if not hasattr(SolveParametersT, "measure_F_tau"):
-        raise RuntimeError("This triqs_cthyb build has no measure_F_tau support")
+    if not hasattr(SolveParametersT, "measure_F_tau_worm"):
+        raise RuntimeError("This triqs_cthyb build has no measure_F_tau_worm support")
     if not hasattr(SolveParametersT, "measure_F_tau_partition"):
         raise RuntimeError("This triqs_cthyb build has no measure_F_tau_partition support")
     if not hasattr(SolveParametersT, "measure_F_l_worm"):
@@ -148,7 +148,7 @@ def run_cthyb(args: argparse.Namespace, mu: float, h_int):
         random_name="",
         verbosity=args.verbosity,
         measure_density_matrix=True,
-        measure_F_tau=True,
+        measure_F_tau_worm=True,
         measure_F_tau_partition=True,
         measure_F_l_worm=True,
         measure_F_l_partition=True,
@@ -199,7 +199,7 @@ def main() -> None:
     print(
         "imports",
         {
-            "cthyb_F_support": hasattr(SolveParametersT, "measure_F_tau"),
+            "cthyb_F_support": hasattr(SolveParametersT, "measure_F_tau_worm"),
             "cthyb_F_partition_support": hasattr(SolveParametersT, "measure_F_tau_partition"),
             "cthyb_F_l_worm_support": hasattr(SolveParametersT, "measure_F_l_worm"),
             "cthyb_F_l_partition_support": hasattr(SolveParametersT, "measure_F_l_partition"),
