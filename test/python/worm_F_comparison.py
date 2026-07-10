@@ -35,7 +35,8 @@ from triqs_cthyb.solve_generic import (
 from triqs_cthyb.solver_core import SolveParametersT
 
 
-assert hasattr(SolveParametersT, "measure_F_tau")
+assert hasattr(SolveParametersT, "measure_F_tau_worm")
+assert not hasattr(SolveParametersT, "measure_F_tau")
 assert hasattr(SolveParametersT, "measure_F_tau_partition")
 assert hasattr(SolveParametersT, "measure_F_l_worm")
 assert hasattr(SolveParametersT, "measure_F_l_partition")
@@ -338,7 +339,7 @@ CASES = [
             random_name="",
             verbosity=0,
             move_double=False,
-            measure_F_tau=True,
+            measure_F_tau_worm=True,
             measure_F_tau_partition=True,
             measure_F_l_worm=True,
             measure_F_l_partition=True,
@@ -389,7 +390,7 @@ CASES = [
             random_name="",
             verbosity=0,
             move_double=False,
-            measure_F_tau=True,
+            measure_F_tau_worm=True,
             measure_F_tau_partition=True,
             measure_F_l_worm=True,
             measure_F_l_partition=True,
