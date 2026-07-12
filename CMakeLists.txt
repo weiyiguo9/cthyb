@@ -27,6 +27,22 @@ cmake_policy(VERSION ${CMAKE_VERSION})
 project(triqs_cthyb VERSION 4.0.0 LANGUAGES CXX)
 get_directory_property(IS_SUBPROJECT PARENT_DIRECTORY)
 
+# Keep the source-level project and C++ namespace as triqs_cthyb, while giving
+# this variant an independent installation identity by default.  Selecting the
+# upstream name explicitly produces a drop-in installation instead.
+set(CTHYB_INSTALL_NAME "triqs_cthyb_ie" CACHE STRING "Installed CTHYB package name (triqs_cthyb_ie or triqs_cthyb)")
+set_property(CACHE CTHYB_INSTALL_NAME PROPERTY STRINGS triqs_cthyb_ie triqs_cthyb)
+if(NOT CTHYB_INSTALL_NAME STREQUAL "triqs_cthyb_ie" AND NOT CTHYB_INSTALL_NAME STREQUAL "triqs_cthyb")
+  message(FATAL_ERROR "CTHYB_INSTALL_NAME must be either 'triqs_cthyb_ie' or 'triqs_cthyb' (got '${CTHYB_INSTALL_NAME}')")
+endif()
+if(CTHYB_INSTALL_NAME STREQUAL "triqs_cthyb")
+  set(CTHYB_DISTRIBUTION_NAME "TRIQS-cthyb")
+else()
+  set(CTHYB_DISTRIBUTION_NAME "TRIQS-cthyb-ie")
+endif()
+set(CTHYB_LIBRARY_NAME "${CTHYB_INSTALL_NAME}_c")
+set(CTHYB_EXPORT_SET "${CTHYB_INSTALL_NAME}-targets")
+
 # ############
 # Load TRIQS
 find_package(TRIQS 4.0 REQUIRED)
@@ -130,6 +146,12 @@ target_compile_options(${PROJECT_NAME}_warnings
 
 # Provide GNU Installation directories
 include(GNUInstallDirs)
+if(CTHYB_INSTALL_NAME STREQUAL PROJECT_NAME)
+  set(CTHYB_INSTALL_INCLUDE_DIR "${CMAKE_INSTALL_INCLUDEDIR}")
+else()
+  set(CTHYB_INSTALL_INCLUDE_DIR "${CMAKE_INSTALL_INCLUDEDIR}/${CTHYB_INSTALL_NAME}")
+endif()
+set(CTHYB_HEADER_INSTALL_DIR "${CTHYB_INSTALL_INCLUDE_DIR}/triqs_cthyb")
 
 # #############
 # Build Project
@@ -172,13 +194,15 @@ if(BUILD_DEBIAN_PACKAGE AND NOT IS_SUBPROJECT)
   if(NOT CMAKE_INSTALL_PREFIX STREQUAL "/usr")
     message(FATAL_ERROR "CMAKE_INSTALL_PREFIX must be /usr for packaging")
   endif()
-  set(CPACK_PACKAGE_NAME ${PROJECT_NAME})
+  set(CPACK_PACKAGE_NAME ${CTHYB_INSTALL_NAME})
   set(CPACK_GENERATOR "DEB")
   set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
   set(CPACK_PACKAGE_CONTACT "https://github.com/TRIQS/cthyb")
   execute_process(COMMAND dpkg --print-architecture OUTPUT_VARIABLE CMAKE_DEBIAN_PACKAGE_ARCHITECTURE OUTPUT_STRIP_TRAILING_WHITESPACE)
   set(CPACK_DEBIAN_PACKAGE_DEPENDS "triqs (>= 4.0)")
-  set(CPACK_DEBIAN_PACKAGE_CONFLICTS "cthyb")
+  if(CTHYB_INSTALL_NAME STREQUAL PROJECT_NAME)
+    set(CPACK_DEBIAN_PACKAGE_CONFLICTS "cthyb")
+  endif()
   set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
   set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS ON)
   include(CPack)

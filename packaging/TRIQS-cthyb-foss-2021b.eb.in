@@ -1,6 +1,6 @@
 easyblock = 'CMakeMake'
 
-name = 'TRIQS-cthyb'
+name = '@CTHYB_DISTRIBUTION_NAME@'
 version = '@PROJECT_VERSION@'
 
 homepage = 'https://triqs.github.io/cthyb/'
@@ -45,21 +45,22 @@ builddependencies = [
 ]
 
 separate_build_dir = True
+configopts = '-DCTHYB_INSTALL_NAME=@CTHYB_INSTALL_NAME@'
 
 runtest = 'test'
 
 sanity_check_paths = {
-    'files': ['lib/libtriqs_cthyb_c.a'],
-    'dirs': ['include/triqs_cthyb', 'lib', 'share',
-             'lib/python%(pyshortver)s/site-packages/triqs_cthyb'],
+    'files': ['lib/lib@CTHYB_INSTALL_NAME@_c.a'],
+    'dirs': ['@CTHYB_HEADER_INSTALL_DIR@', 'lib', 'share',
+             'lib/python%(pyshortver)s/site-packages/@CTHYB_INSTALL_NAME@'],
 }
 
-sanity_check_commands = ["python -c 'import triqs_cthyb'"]
+sanity_check_commands = ["python -c 'import @CTHYB_INSTALL_NAME@'"]
 
 modextrapaths = {
-    'CPLUS_INCLUDE_PATH': 'include',
+    'CPLUS_INCLUDE_PATH': '@CTHYB_INSTALL_INCLUDE_DIR@',
     'PYTHONPATH': 'lib/python%(pyshortver)s/site-packages',
-    'CMAKE_PREFIX_PATH': 'lib/cmake/triqs_cthyb',
+    'CMAKE_PREFIX_PATH': 'lib/cmake/@CTHYB_INSTALL_NAME@',
 }
 modextravars = {
     'APP4TRIQS_ROOT': '%(installdir)s',

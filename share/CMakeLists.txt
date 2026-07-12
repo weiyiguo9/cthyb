@@ -11,25 +11,25 @@ if(NOT IS_SUBPROJECT
     set(MODFILE_PYTHON_PATH "prepend-path    PYTHONPATH          $root/${TRIQS_PYTHON_LIB_DEST_ROOT}")
   endif()
 
-  configure_file(${PROJECT_NAME}.modulefile.in ${PROJECT_NAME}.modulefile @ONLY)
-  configure_file(${PROJECT_NAME}vars.sh.in ${PROJECT_NAME}vars.sh @ONLY)
+  configure_file(${PROJECT_NAME}.modulefile.in ${CTHYB_INSTALL_NAME}.modulefile @ONLY)
+  configure_file(${PROJECT_NAME}vars.sh.in ${CTHYB_INSTALL_NAME}vars.sh @ONLY)
 
   install(
     FILES
-      ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.modulefile
-      ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}vars.sh
-    DESTINATION share/${PROJECT_NAME}
+      ${CMAKE_CURRENT_BINARY_DIR}/${CTHYB_INSTALL_NAME}.modulefile
+      ${CMAKE_CURRENT_BINARY_DIR}/${CTHYB_INSTALL_NAME}vars.sh
+    DESTINATION share/${CTHYB_INSTALL_NAME}
   )
  
   message(STATUS "*********************************************************************************")
   message(STATUS "* Custom install Location. Use:                                                  ")
   message(STATUS "*                                                                                ")
-  message(STATUS "*   source ${CMAKE_INSTALL_PREFIX}/share/${PROJECT_NAME}/${PROJECT_NAME}vars.sh  ")
+  message(STATUS "*   source ${CMAKE_INSTALL_PREFIX}/share/${CTHYB_INSTALL_NAME}/${CTHYB_INSTALL_NAME}vars.sh  ")
   message(STATUS "*                                                                                ")
   message(STATUS "* to set up the environment variables                                            ")
   if(DEFINED ENV{MODULEPATH})
     message(STATUS "*                                                                          ")
-    message(STATUS "* Consider copying ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.modulefile  ")
+    message(STATUS "* Consider copying ${CMAKE_CURRENT_BINARY_DIR}/${CTHYB_INSTALL_NAME}.modulefile  ")
     message(STATUS "*   into your environment module directories                               ")
   endif()
   message(STATUS "*********************************************************************************")
