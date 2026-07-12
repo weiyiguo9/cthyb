@@ -1,8 +1,8 @@
 #%Module1.0
 #
-# To be installed as ${MODULEPATH}/@PROJECT_NAME@/@PROJECT_VERSION@
+# To be installed as ${MODULEPATH}/@CTHYB_INSTALL_NAME@/@PROJECT_VERSION@
 
-set     name        @PROJECT_NAME@
+set     name        @CTHYB_INSTALL_NAME@
 set     version     @PROJECT_VERSION@
 set     root        @CMAKE_INSTALL_PREFIX@
 set     git_hash    @PROJECT_GIT_HASH@
@@ -24,12 +24,12 @@ proc ModulesHelp { } {
 # is installed under a different name in your setup.
 prereq triqs/@TRIQS_VERSION@
 
-# Only one version of @PROJECT_NAME@ can be loaded at a time
+# Only one version of @CTHYB_INSTALL_NAME@ can be loaded at a time
 conflict $name
 
-setenv          @PROJECT_NAME@_ROOT      $root
-setenv          @PROJECT_NAME@_VERSION   $version
-setenv          @PROJECT_NAME@_GIT_HASH  $git_hash
+setenv          @CTHYB_INSTALL_NAME@_ROOT      $root
+setenv          @CTHYB_INSTALL_NAME@_VERSION   $version
+setenv          @CTHYB_INSTALL_NAME@_GIT_HASH  $git_hash
 
 prepend-path    PATH                $root/bin
 prepend-path    LD_LIBRARY_PATH     $root/lib

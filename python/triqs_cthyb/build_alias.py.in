@@ -1,0 +1,17 @@
+"""Build-tree-only alias for the historical CTHYB import name."""
+
+from importlib import import_module as _import_module
+import sys as _sys
+
+_alias_name = __name__
+_implementation_name = "@CTHYB_INSTALL_NAME@"
+_implementation = _import_module(_implementation_name)
+
+# The implementation package eagerly imports its public Python and extension
+# modules.  Alias those module objects too, so tests never load a second copy of
+# an extension under the historical name.
+for _name, _module in tuple(_sys.modules.items()):
+    if _name == _implementation_name or _name.startswith(_implementation_name + "."):
+        _sys.modules[_alias_name + _name[len(_implementation_name):]] = _module
+
+_sys.modules[_alias_name] = _implementation

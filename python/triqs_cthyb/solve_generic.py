@@ -41,7 +41,7 @@ from triqs.operators import Operator
 from triqs.operators.util import op_from_block_matrix, block_matrix_from_op
 
 from triqs.solver_utils import SolverResults, tail_fit
-from triqs_cthyb.solver import Solver
+from .solver import Solver
 
 
 # =============================================================================

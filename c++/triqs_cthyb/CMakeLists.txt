@@ -5,6 +5,9 @@ if(NOT MeasureG2)
 endif()
 add_library(${PROJECT_NAME}_c ${sources})
 add_library(${PROJECT_NAME}::${PROJECT_NAME}_c ALIAS ${PROJECT_NAME}_c)
+if(NOT CTHYB_INSTALL_NAME STREQUAL PROJECT_NAME)
+  add_library(${CTHYB_INSTALL_NAME}::${CTHYB_LIBRARY_NAME} ALIAS ${PROJECT_NAME}_c)
+endif()
 
 # Link against triqs and enable warnings
 target_link_libraries(${PROJECT_NAME}_c PUBLIC triqs PRIVATE $<BUILD_INTERFACE:${PROJECT_NAME}_warnings>)
@@ -17,11 +20,13 @@ set(NUM_CONFIGS_TO_SAVE 50000 CACHE STRING "Number of visited configurations to 
 
 # Configure target and compilation
 set_target_properties(${PROJECT_NAME}_c PROPERTIES
+  OUTPUT_NAME ${CTHYB_LIBRARY_NAME}
+  EXPORT_NAME ${CTHYB_LIBRARY_NAME}
   POSITION_INDEPENDENT_CODE ON
   VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
 )
 target_include_directories(${PROJECT_NAME}_c PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/c++>)
-target_include_directories(${PROJECT_NAME}_c SYSTEM INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_PREFIX}/include>)
+target_include_directories(${PROJECT_NAME}_c SYSTEM INTERFACE $<INSTALL_INTERFACE:${CTHYB_INSTALL_INCLUDE_DIR}>)
 target_link_directories(${PROJECT_NAME}_c PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>)
 target_link_directories(${PROJECT_NAME}_c INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_FULL_LIBDIR}>)
 target_compile_definitions(${PROJECT_NAME}_c PUBLIC
@@ -40,8 +45,12 @@ target_compile_definitions(${PROJECT_NAME}_c PUBLIC
 			  )
 
 # Install library and headers
-install(TARGETS ${PROJECT_NAME}_c EXPORT ${PROJECT_NAME}-targets DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} DESTINATION include FILES_MATCHING PATTERN "*.hpp" PATTERN "*.h")
+install(TARGETS ${PROJECT_NAME}_c EXPORT ${CTHYB_EXPORT_SET} DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(
+  DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  DESTINATION ${CTHYB_INSTALL_INCLUDE_DIR}
+  FILES_MATCHING PATTERN "*.hpp" PATTERN "*.h"
+)
 
 # ========= Addtional Dependencies ==========
 
@@ -49,7 +58,7 @@ install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} DESTINATION include FILES_MATCHING
 if(MeasureG2) 
  find_package(NFFT REQUIRED)
  target_link_libraries(${PROJECT_NAME}_c PUBLIC nfft)
- install(TARGETS nfft EXPORT ${PROJECT_NAME}-targets)
+ install(TARGETS nfft EXPORT ${CTHYB_EXPORT_SET})
 endif()
 
 # ========= Static Analyzer Checks ==========

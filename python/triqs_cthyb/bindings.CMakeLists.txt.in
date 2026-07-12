@@ -1,0 +1,6 @@
+c2py_add_module(configuration LINK_LIBRARIES ${PROJECT_NAME}_c ${PROJECT_NAME}_warnings)
+c2py_add_module(solver_core LINK_LIBRARIES ${PROJECT_NAME}_c ${PROJECT_NAME}_warnings DEPENDS_ON_BINDINGS configuration)
+
+set_target_properties(configuration solver_core PROPERTIES
+  LIBRARY_OUTPUT_DIRECTORY "@CTHYB_PYTHON_BUILD_DIR@"
+)
