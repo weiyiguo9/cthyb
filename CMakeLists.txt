@@ -24,7 +24,7 @@ cmake_policy(VERSION ${CMAKE_VERSION})
 
 # ############
 # Define Project
-project(triqs_cthyb VERSION 4.0.0 LANGUAGES CXX)
+project(triqs_cthyb VERSION 4.0.1 LANGUAGES CXX)
 get_directory_property(IS_SUBPROJECT PARENT_DIRECTORY)
 
 # Keep the source-level project and C++ namespace as triqs_cthyb, while giving
@@ -42,6 +42,9 @@ else()
 endif()
 set(CTHYB_LIBRARY_NAME "${CTHYB_INSTALL_NAME}_c")
 set(CTHYB_EXPORT_SET "${CTHYB_INSTALL_NAME}-targets")
+
+# version displayed in the documentation
+set(BRANCH_FOR_DOC ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.x)
 
 # ############
 # Load TRIQS
